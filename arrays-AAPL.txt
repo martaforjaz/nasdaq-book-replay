@@ -1,0 +1,22 @@
+alternative=arrays
+events=400390 boundary_reveals=104562 pair_quote_diff=0 baseline_quote_diff=0 alternative_quote_diff=0 baseline_depth_diff=0 alternative_depth_diff=0
+trial=1 alternative=false events_s=19792774 p99_ns=100
+trial=1 alternative=true events_s=43255945 p99_ns=100
+trial=2 alternative=true events_s=43682086 p99_ns=100
+trial=2 alternative=false events_s=19736576 p99_ns=100
+trial=3 alternative=false events_s=19906728 p99_ns=200
+trial=3 alternative=true events_s=43345386 p99_ns=100
+trial=4 alternative=true events_s=43351957 p99_ns=100
+trial=4 alternative=false events_s=19634950 p99_ns=100
+trial=5 alternative=false events_s=20163061 p99_ns=100
+trial=5 alternative=true events_s=43792451 p99_ns=100
+trial=6 alternative=true events_s=43730272 p99_ns=100
+trial=6 alternative=false events_s=19933487 p99_ns=100
+trial=7 alternative=false events_s=19956239 p99_ns=100
+trial=7 alternative=true events_s=43330844 p99_ns=100
+trial=8 alternative=true events_s=43585082 p99_ns=100
+trial=8 alternative=false events_s=16425852 p99_ns=100
+trial=9 alternative=false events_s=19980239 p99_ns=100
+trial=9 alternative=true events_s=43630202 p99_ns=100
+median alternative=false events_s=19906728 p99_ns=100
+median alternative=true events_s=43585082 p99_ns=100
