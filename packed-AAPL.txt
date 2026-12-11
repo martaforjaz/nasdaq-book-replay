@@ -1,0 +1,139 @@
+JDK 21.0.7 -Xms512m -Xmx512m
+fork=1
+comparison=packed order_offset=0
+events=400390 boundary_reveals=104562 pair_quote_diff=0 baseline_quote_diff=0 alternative_quote_diff=0 baseline_depth_diff=0 alternative_depth_diff=0
+trial=1 alternative=false events_s=43871144 p99_ns=100
+trial=1 alternative=true events_s=53209388 p99_ns=100
+trial=2 alternative=true events_s=53206559 p99_ns=100
+trial=2 alternative=false events_s=45520072 p99_ns=100
+trial=3 alternative=false events_s=46221068 p99_ns=100
+trial=3 alternative=true events_s=55627492 p99_ns=100
+trial=4 alternative=true events_s=51588672 p99_ns=100
+trial=4 alternative=false events_s=45485941 p99_ns=100
+trial=5 alternative=false events_s=46092302 p99_ns=100
+trial=5 alternative=true events_s=52984067 p99_ns=100
+trial=6 alternative=true events_s=54051245 p99_ns=100
+trial=6 alternative=false events_s=44736813 p99_ns=100
+trial=7 alternative=false events_s=46271279 p99_ns=100
+trial=7 alternative=true events_s=53958008 p99_ns=100
+trial=8 alternative=true events_s=53383910 p99_ns=100
+trial=8 alternative=false events_s=46430642 p99_ns=100
+trial=9 alternative=false events_s=38153093 p99_ns=100
+trial=9 alternative=true events_s=54583998 p99_ns=100
+median alternative=false events_s=45520072 p99_ns=100
+median alternative=true events_s=53383910 p99_ns=100
+fork=2
+comparison=packed order_offset=1
+events=400390 boundary_reveals=104562 pair_quote_diff=0 baseline_quote_diff=0 alternative_quote_diff=0 baseline_depth_diff=0 alternative_depth_diff=0
+trial=1 alternative=true events_s=55288740 p99_ns=100
+trial=1 alternative=false events_s=46318383 p99_ns=100
+trial=2 alternative=false events_s=44925048 p99_ns=100
+trial=2 alternative=true events_s=52750221 p99_ns=100
+trial=3 alternative=true events_s=53373235 p99_ns=100
+trial=3 alternative=false events_s=46000161 p99_ns=100
+trial=4 alternative=false events_s=45451346 p99_ns=100
+trial=4 alternative=true events_s=54585486 p99_ns=100
+trial=5 alternative=true events_s=53142296 p99_ns=100
+trial=5 alternative=false events_s=47101381 p99_ns=100
+trial=6 alternative=false events_s=44411784 p99_ns=100
+trial=6 alternative=true events_s=53099305 p99_ns=100
+trial=7 alternative=true events_s=55836169 p99_ns=100
+trial=7 alternative=false events_s=46626917 p99_ns=100
+trial=8 alternative=false events_s=46555894 p99_ns=100
+trial=8 alternative=true events_s=53501610 p99_ns=100
+trial=9 alternative=true events_s=54116995 p99_ns=100
+trial=9 alternative=false events_s=45983255 p99_ns=100
+median alternative=false events_s=46000161 p99_ns=100
+median alternative=true events_s=53501610 p99_ns=100
+fork=3
+comparison=packed order_offset=0
+events=400390 boundary_reveals=104562 pair_quote_diff=0 baseline_quote_diff=0 alternative_quote_diff=0 baseline_depth_diff=0 alternative_depth_diff=0
+trial=1 alternative=false events_s=44325743 p99_ns=100
+trial=1 alternative=true events_s=53050760 p99_ns=100
+trial=2 alternative=true events_s=54201976 p99_ns=100
+trial=2 alternative=false events_s=44852076 p99_ns=100
+trial=3 alternative=false events_s=44589839 p99_ns=100
+trial=3 alternative=true events_s=54290169 p99_ns=100
+trial=4 alternative=true events_s=54803652 p99_ns=100
+trial=4 alternative=false events_s=43330844 p99_ns=100
+trial=5 alternative=false events_s=44764322 p99_ns=100
+trial=5 alternative=true events_s=54026447 p99_ns=100
+trial=6 alternative=true events_s=52255227 p99_ns=100
+trial=6 alternative=false events_s=44012927 p99_ns=100
+trial=7 alternative=false events_s=44624627 p99_ns=100
+trial=7 alternative=true events_s=53693894 p99_ns=100
+trial=8 alternative=true events_s=54387514 p99_ns=100
+trial=8 alternative=false events_s=45002810 p99_ns=100
+trial=9 alternative=false events_s=42795455 p99_ns=100
+trial=9 alternative=true events_s=53152172 p99_ns=100
+median alternative=false events_s=44589839 p99_ns=100
+median alternative=true events_s=54026447 p99_ns=100
+fork=4
+comparison=packed order_offset=1
+events=400390 boundary_reveals=104562 pair_quote_diff=0 baseline_quote_diff=0 alternative_quote_diff=0 baseline_depth_diff=0 alternative_depth_diff=0
+trial=1 alternative=true events_s=52610901 p99_ns=100
+trial=1 alternative=false events_s=44121569 p99_ns=100
+trial=2 alternative=false events_s=43876433 p99_ns=100
+trial=2 alternative=true events_s=53164876 p99_ns=100
+trial=3 alternative=true events_s=52970749 p99_ns=100
+trial=3 alternative=false events_s=44418189 p99_ns=100
+trial=4 alternative=false events_s=44554114 p99_ns=100
+trial=4 alternative=true events_s=52273647 p99_ns=100
+trial=5 alternative=true events_s=53816584 p99_ns=100
+trial=5 alternative=false events_s=44743312 p99_ns=100
+trial=6 alternative=false events_s=44445308 p99_ns=100
+trial=6 alternative=true events_s=52967245 p99_ns=100
+trial=7 alternative=true events_s=53226364 p99_ns=100
+trial=7 alternative=false events_s=43747951 p99_ns=100
+trial=8 alternative=false events_s=42281617 p99_ns=100
+trial=8 alternative=true events_s=49421712 p99_ns=100
+trial=9 alternative=true events_s=52279107 p99_ns=100
+trial=9 alternative=false events_s=41869098 p99_ns=100
+median alternative=false events_s=44121569 p99_ns=100
+median alternative=true events_s=52967245 p99_ns=100
+fork=5
+comparison=packed order_offset=0
+events=400390 boundary_reveals=104562 pair_quote_diff=0 baseline_quote_diff=0 alternative_quote_diff=0 baseline_depth_diff=0 alternative_depth_diff=0
+trial=1 alternative=false events_s=44781845 p99_ns=100
+trial=1 alternative=true events_s=56255093 p99_ns=100
+trial=2 alternative=true events_s=50085062 p99_ns=100
+trial=2 alternative=false events_s=43136178 p99_ns=100
+trial=3 alternative=false events_s=43175716 p99_ns=100
+trial=3 alternative=true events_s=52098161 p99_ns=100
+trial=4 alternative=true events_s=53605473 p99_ns=100
+trial=4 alternative=false events_s=42118828 p99_ns=100
+trial=5 alternative=false events_s=43252206 p99_ns=100
+trial=5 alternative=true events_s=53508045 p99_ns=100
+trial=6 alternative=true events_s=52835143 p99_ns=100
+trial=6 alternative=false events_s=43523018 p99_ns=100
+trial=7 alternative=false events_s=42272689 p99_ns=100
+trial=7 alternative=true events_s=54825414 p99_ns=100
+trial=8 alternative=true events_s=53441625 p99_ns=100
+trial=8 alternative=false events_s=45223412 p99_ns=100
+trial=9 alternative=false events_s=45224434 p99_ns=100
+trial=9 alternative=true events_s=54908118 p99_ns=100
+median alternative=false events_s=43252206 p99_ns=100
+median alternative=true events_s=53508045 p99_ns=100
+fork=6
+comparison=packed order_offset=1
+events=400390 boundary_reveals=104562 pair_quote_diff=0 baseline_quote_diff=0 alternative_quote_diff=0 baseline_depth_diff=0 alternative_depth_diff=0
+trial=1 alternative=true events_s=51756722 p99_ns=100
+trial=1 alternative=false events_s=43610243 p99_ns=100
+trial=2 alternative=false events_s=43496540 p99_ns=100
+trial=2 alternative=true events_s=51777470 p99_ns=100
+trial=3 alternative=true events_s=52503278 p99_ns=100
+trial=3 alternative=false events_s=43127814 p99_ns=100
+trial=4 alternative=false events_s=43208331 p99_ns=100
+trial=4 alternative=true events_s=51963609 p99_ns=100
+trial=5 alternative=true events_s=51512344 p99_ns=100
+trial=5 alternative=false events_s=42893567 p99_ns=100
+trial=6 alternative=false events_s=44683890 p99_ns=100
+trial=6 alternative=true events_s=44800886 p99_ns=100
+trial=7 alternative=true events_s=52662107 p99_ns=100
+trial=7 alternative=false events_s=43156635 p99_ns=100
+trial=8 alternative=false events_s=43965565 p99_ns=100
+trial=8 alternative=true events_s=51898275 p99_ns=100
+trial=9 alternative=true events_s=51958214 p99_ns=100
+trial=9 alternative=false events_s=43913969 p99_ns=100
+median alternative=false events_s=43496540 p99_ns=100
+median alternative=true events_s=51898275 p99_ns=100

@@ -98,6 +98,59 @@ public class Replay {
             return true;
         }
     }
+    static long pack(int price, int qty) {
+        return ((long)price << 32) | Integer.toUnsignedLong(qty);
+    }
+    static int price(long level) { return (int)(level >>> 32); }
+    static class PackedBook implements Engine {
+        final long[] ask=new long[DEPTH], bid=new long[DEPTH];
+        PackedBook(int[] seed) {
+            for(int i=0;i<DEPTH;i++) {
+                ask[i]=pack(seed[4*i],seed[4*i+1]);
+                bid[i]=pack(seed[4*i+2],seed[4*i+3]);
+            }
+        }
+        void apply(Event e) {
+            if(e.delta==0) return;
+            long[] side=e.bid ? bid : ask;
+            int i=0;
+            while(i<DEPTH && (e.bid ? price(side[i])>e.price : price(side[i])<e.price)) i++;
+            if(i==DEPTH) {
+                if(e.delta<0) throw new IllegalStateException("unknown removal");
+                return;
+            }
+            if(price(side[i])==e.price) {
+                int qty=(int)side[i]+e.delta;
+                if(qty>0) { side[i]=pack(e.price,qty); return; }
+                if(qty<0 || e.boundaryQty<=0) throw new IllegalStateException("invalid removal");
+                System.arraycopy(side,i+1,side,i,DEPTH-i-1);
+                side[DEPTH-1]=pack(e.boundaryPrice,e.boundaryQty);
+            } else {
+                if(e.delta<=0) throw new IllegalStateException("unknown price");
+                System.arraycopy(side,i,side,i+1,DEPTH-i-1);
+                side[i]=pack(e.price,e.delta);
+            }
+        }
+        public Quote step(Event e) {
+            apply(e);
+            return new Quote(price(ask[0]),(int)ask[0],price(bid[0]),(int)bid[0]);
+        }
+        public boolean matches(int[] row,int count) {
+            for(int i=0;i<count;i++)
+                if(ask[i]!=pack(row[4*i],row[4*i+1]) || bid[i]!=pack(row[4*i+2],row[4*i+3])) return false;
+            return true;
+        }
+    }
+    enum Comparison {
+        cache, arrays, packed;
+        Engine create(int[] seed, boolean alternative) {
+            return switch(this) {
+                case cache -> new Book(seed,alternative);
+                case arrays -> alternative ? new ArrayBook(seed) : new Book(seed,false);
+                case packed -> alternative ? new PackedBook(seed) : new ArrayBook(seed);
+            };
+        }
+    }
     static class Book implements Engine {
         final Side ask,bid;
         Book(int[] seed, boolean cached) {
@@ -132,10 +185,10 @@ public class Replay {
         var entry=zip.stream().filter(e->e.getName().endsWith(suffix)).findFirst().orElseThrow();
         return new BufferedReader(new InputStreamReader(zip.getInputStream(entry),StandardCharsets.US_ASCII));
     }
-    static Data validate(Path path, boolean arrays) throws IOException {
+    static Data validate(Path path, Comparison comparison) throws IOException {
         try(var zip=new ZipFile(path.toFile());var msgs=reader(zip,"message_10.csv");var refs=reader(zip,"orderbook_10.csv")) {
             msgs.readLine(); int[] prev=parseRow(refs.readLine()),seed=prev.clone();
-            var base=new Book(seed,false); Engine fast=arrays ? new ArrayBook(seed) : new Book(seed,true);
+            Engine base=comparison.create(seed,false), fast=comparison.create(seed,true);
             var events=new ArrayList<Event>(); int hints=0,pair=0,baseTop=0,fastTop=0,baseDepth=0,fastDepth=0;
             String line;
             while((line=msgs.readLine())!=null) {
@@ -169,8 +222,8 @@ public class Replay {
     }
     static volatile long sink;
     record Result(double rate,long p99) {}
-    static Result run(Data data,boolean cached,boolean timed,boolean arrays) {
-        Engine book=cached && arrays ? new ArrayBook(data.seed) : new Book(data.seed,cached);
+    static Result run(Data data,boolean cached,boolean timed,Comparison comparison) {
+        Engine book=comparison.create(data.seed,cached);
         long[] samples=timed?new long[data.events.length]:null;
         long hash=0,start=System.nanoTime();
         for(int i=0;i<data.events.length;i++) {
@@ -185,15 +238,18 @@ public class Replay {
         return new Result(data.events.length*1e9/elapsed,timed?samples[(int)Math.ceil(samples.length*.99)-1]:0);
     }
     public static void main(String[] args) throws IOException {
-        boolean arrays=args.length>1 && args[1].equals("arrays"); System.out.println("alternative="+(arrays?"arrays":"cache")); Data data=validate(Path.of(args[0]),arrays);
+        Comparison comparison=args.length>1 ? Comparison.valueOf(args[1]) : Comparison.cache;
+        int offset=args.length>2 ? Integer.parseInt(args[2])%2 : 0;
+        System.out.println("comparison="+comparison+" order_offset="+offset);
+        Data data=validate(Path.of(args[0]),comparison);
         for(int i=0;i<4;i++) for(boolean cached:new boolean[]{false,true}) {
-            run(data,cached,false,arrays); run(data,cached,true,arrays);
+            run(data,cached,false,comparison); run(data,cached,true,comparison);
         }
         double[][] rates=new double[2][9];long[][] tails=new long[2][9];
         for(int i=0;i<9;i++) for(int j=0;j<2;j++) {
-            int v=(i+j)%2;
-            rates[v][i]=run(data,v==1,false,arrays).rate;
-            tails[v][i]=run(data,v==1,true,arrays).p99;
+            int v=(i+j+offset)%2;
+            rates[v][i]=run(data,v==1,false,comparison).rate;
+            tails[v][i]=run(data,v==1,true,comparison).p99;
             System.out.printf(Locale.ROOT,"trial=%d alternative=%b events_s=%.0f p99_ns=%d%n",i+1,v==1,rates[v][i],tails[v][i]);
         }
         for(int v=0;v<2;v++){
@@ -202,4 +258,5 @@ public class Replay {
         }
     }
 }
+
 
