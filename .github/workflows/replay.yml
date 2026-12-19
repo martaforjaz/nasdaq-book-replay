@@ -1,0 +1,26 @@
+name: Order book tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  java21:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile both replay paths
+        run: javac -Xlint:all -d build/classes Replay.java itch/BookTest.java itch/Audit.java itch/Probe.java
+      - name: Check order lifecycle, price levels and framing
+        run: java -cp build/classes itch.BookTest
