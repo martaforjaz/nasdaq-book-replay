@@ -1,0 +1,4 @@
+01302019.itch frames=18000000 packets=900000 dropped=9000 reordered_pairs=2250 duplicates=2250
+requests=11250 retransmitted_frames=180000 skipped_duplicates=45000 final_orders=1511464 final_levels=638420 digest=313f80159e52a095 mismatches=0
+01302020.itch frames=6000000 packets=300000 dropped=3000 reordered_pairs=750 duplicates=750
+requests=3750 retransmitted_frames=60000 skipped_duplicates=15000 final_orders=15943 final_levels=11895 digest=80d86cc360d5179c mismatches=0

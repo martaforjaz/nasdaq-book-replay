@@ -20,7 +20,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Compile both replay paths
-        run: javac -Xlint:all -d build/classes Replay.java itch/BookTest.java itch/Audit.java itch/Probe.java
+      - name: Compile replay, checkpoint and transport paths
+        run: javac -Xlint:all -d build/classes Replay.java itch/BookTest.java itch/Audit.java itch/Probe.java itch/Recovery.java itch/RecoveryDrill.java itch/RecoveryTest.java itch/TransportDrill.java
       - name: Check order lifecycle, price levels and framing
         run: java -cp build/classes itch.BookTest
+      - name: Check checkpoint recovery, corrupt input and sequence gaps
+        run: java -cp build/classes itch.RecoveryTest

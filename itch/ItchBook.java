@@ -93,6 +93,24 @@ public final class ItchBook {
     int openOrders() { return open; }
     Stock stock(int locate) { return stocks[locate]; }
 
+    // Snapshot helpers run on the book's writer thread between messages.
+    void visitOrders(java.util.function.Consumer<Order> visitor) {
+        for (Order head : buckets)
+            for (Order p = head; p != null; p = p.next) visitor.accept(p);
+    }
+
+    void restoreSymbol(int locate, long ticker) {
+        if (stocks[locate] != null) throw new IllegalArgumentException("duplicate symbol");
+        stocks[locate] = new Stock();
+        stocks[locate].symbol = ticker;
+    }
+
+    void restoreOrder(int locate, long id, long key, long shares) {
+        if (stocks[locate] == null || key < -0xffff_ffffL || key > 0xffff_ffffL)
+            throw new IllegalArgumentException("invalid checkpoint order");
+        add(locate, id, key, shares);
+    }
+
     private int bucket(long id) {
         // Sequential references can share cache lines. Never use the bucket itself as an ID.
         if (preserveLocality) return Long.hashCode(id) & (buckets.length - 1);

@@ -11,23 +11,32 @@ import java.util.zip.GZIPInputStream;
 /** Bounded input buffer. Accept complete uncompressed prefixes or full Nasdaq gzip files. */
 public final class ReplayFile {
     static long replay(InputStream input, ItchBook.Quotes sink) throws IOException {
-        var book = new ItchBook();
+        return read(input, new ItchBook(), sink, Long.MAX_VALUE).frames();
+    }
+
+    record Progress(long frames, long bytes) {}
+
+    /** A checkpoint must use consumed bytes, never the position of a read-ahead buffer. */
+    static Progress read(InputStream input, ItchBook book, ItchBook.Quotes sink, long maxFrames) throws IOException {
+        if (maxFrames < 0) throw new IllegalArgumentException("negative frame limit");
+        if (maxFrames == 0) return new Progress(0, 0);
         byte[] bytes = new byte[128 * 1024];
-        long frames = 0;
+        long frames = 0, consumed = 0;
         int carry = 0;
         while (true) {
             int read = input.read(bytes, carry, bytes.length - carry);
             if (read < 0) {
                 if (carry != 0) throw new EOFException("truncated frame after " + frames + " messages");
-                return frames;
+                return new Progress(frames, consumed);
             }
             int pos = 0, limit = carry + read;
             while (limit - pos >= 2) {
                 int payload = (bytes[pos] & 255) << 8 | (bytes[pos + 1] & 255);
                 if (payload + 2 > limit - pos) break;
                 pos = book.accept(bytes, pos, sink);
-                frames++;
+                if (++frames == maxFrames) return new Progress(frames, consumed + pos);
             }
+            consumed += pos;
             carry = limit - pos;
             if (carry > 0) System.arraycopy(bytes, pos, bytes, 0, carry);
         }

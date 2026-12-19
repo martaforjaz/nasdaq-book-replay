@@ -4,6 +4,17 @@ Reconstructed the displayed order book from **24 million binary Nasdaq messages*
 
 The [binary replay](itch/ItchBook.java) tracks individual orders at every price. The [earlier experiment](#earlier-fixed-depth-experiment) tests packed arrays against published ten-level snapshots. They measure different workloads.
 
+## Restart and transport failures
+
+**36 fresh JVM runs, zero final state differences.** The [recovery drill](itch/RECOVERY.md) terminated a writer during checkpoint publication on each archive. On the 18-million-message sample, restoring the last valid checkpoint cut median launch-to-ready time from **2.85 s to 0.91 s**. After a deliberate corruption of that checkpoint, the reader fell back to an older one and recovered in **2.16 s**. All times include JVM startup and a full archive integrity check.
+
+| Archive | Full replay | Restore at 95% | Corrupt latest, restore at 50% | Peak working set, full → 95% |
+| --- | ---: | ---: | ---: | ---: |
+| 2019 | 2,852 ms | 908 ms | 2,163 ms | 181 → 252 MiB |
+| 2020 | 607 ms | 343 ms | 481 ms | 56 → 58 MiB |
+
+The [offline transport drill](itch/TransportDrill.java) wrapped the original ITCH messages in simulated MoldUDP64 packets. It recovered **240,000 missing messages** after dropping 12,000 packets, skipped 3,000 duplicate packets and handled 3,000 reversed pairs. Both final books matched uninterrupted replay order by order and level by level. [Method, raw measurements and limitations](itch/RECOVERY.md)
+
 ## Nasdaq TotalView-ITCH 5.0
 
 The [streaming reader](itch/ReplayFile.java) accepts plain or gzip files. Its 128 KiB input buffer handles messages split across reads. Memory for the book grows with the orders and price levels retained. A quote callback publishes the best displayed bid and ask with quantities after each order update.
@@ -23,7 +34,7 @@ The [lockstep audit](itch/Audit.java) checks message boundaries, open order coun
 
 Both implementations follow the same [ITCH 5.0 specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHspecification.pdf). Agreement can miss shared interpretation errors. [Hand-computed examples](itch/BookTest.java) separately test execution at a different print price, replacement, partial cancellation, repeated directory records, hash collisions, unsigned quantities, 20,000 levels, fragmented reads and malformed input.
 
-Scope covers visible adds, executions, cancellations, deletions and replacements (A, F, E, C, X, D, U). Non-displayed trades, cross prints and administrative messages do not change this displayed book. It assumes one ordered, gap-free session per file. It does not reconstruct queue position or handle packet loss.
+Scope covers visible adds, executions, cancellations, deletions and replacements (A, F, E, C, X, D, U). Non-displayed trades, cross prints and administrative messages do not change this displayed book. The book assumes ordered input and does not reconstruct queue position. The optional [MoldUDP64 receiver](itch/MoldReceiver.java) checks packet sequence before handing off frames.
 
 ### Throughput, allocation and latency
 
@@ -52,8 +63,9 @@ The [file reader](itch/stream.txt) also reproduced both digests using a 512 MiB 
 
 From the repository root with JDK 21 on PATH, run the deterministic tests without downloading market data.
 
-    javac -d build/classes Replay.java itch/BookTest.java itch/Audit.java itch/Probe.java
+    javac -Xlint:all -d build/classes Replay.java itch/BookTest.java itch/Audit.java itch/Probe.java itch/Recovery.java itch/RecoveryDrill.java itch/RecoveryTest.java itch/TransportDrill.java
     java -cp build/classes itch.BookTest
+    java -cp build/classes itch.RecoveryTest
 
 Python 3.10+ downloads and checksums 400 MiB of compressed ranges from Nasdaq. Allow about 1.2 GiB of disk for compressed and extracted samples. The downloader uses the standard library. Each output file ends on a complete message boundary.
 

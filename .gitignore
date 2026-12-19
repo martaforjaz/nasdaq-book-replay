@@ -3,6 +3,8 @@
 *.jfr
 *.itch
 *.itch.gz.part
+*.snap
+.pending-*.tmp
 *.zip
 __pycache__/
 build/
