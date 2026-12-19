@@ -26,3 +26,14 @@ jobs:
         run: java -cp build/classes itch.BookTest
       - name: Check checkpoint recovery, corrupt input and sequence gaps
         run: java -cp build/classes itch.RecoveryTest
+      - name: Compile C++20 with AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          javac -Xlint:all -d build/classes itch/NativeParity.java
+          FLAGS="-std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -no-pie"
+          g++ $FLAGS native/replay.cpp -o build/replay
+          g++ $FLAGS -fopenmp native/check.cpp -o build/scenario_check
+          g++ $FLAGS -fopenmp native/simulate.cpp -o build/simulate
+      - name: Compare Java and C++ replay and verify simulations against Python
+        run: python3 native/check.py
+      - name: Verify archived timing records and parity counts
+        run: python3 native/report.py

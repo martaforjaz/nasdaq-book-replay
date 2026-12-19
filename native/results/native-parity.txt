@@ -1,0 +1,2 @@
+01302019 frames=18000000 quotes=16674160 orders=1511464 levels=638420 digest=313f80159e52a095 differences=0
+01302020 frames=6000000 quotes=5752878 orders=15943 levels=11895 digest=80d86cc360d5179c differences=0

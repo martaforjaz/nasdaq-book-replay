@@ -1,0 +1,20 @@
+device=NVIDIA GeForce RTX 5090 sm=120 runtime=12080 omp_threads=8 events=2086
+width=1 registers_per_thread=35 local_bytes_per_thread=0 active_block_limit=12 theoretical_occupancy=100%
+width=3 registers_per_thread=40 local_bytes_per_thread=0 active_block_limit=12 theoretical_occupancy=100%
+width=9 registers_per_thread=72 local_bytes_per_thread=0 active_block_limit=7 theoretical_occupancy=58.3333%
+paths=4096 method=cpu_1 median_ms=17.3871 differences=0
+paths=4096 method=cpu_omp median_ms=2.39153 differences=0
+paths=4096 method=cuda_1 median_ms=0.356173 differences=0
+paths=4096 method=cuda_3 median_ms=0.298682 differences=0
+paths=4096 method=cuda_9 median_ms=0.341791 differences=0
+paths=32768 method=cpu_1 median_ms=138.798 differences=0
+paths=32768 method=cpu_omp median_ms=19.8814 differences=0
+paths=32768 method=cuda_1 median_ms=0.447089 differences=0
+paths=32768 method=cuda_3 median_ms=0.427945 differences=0
+paths=32768 method=cuda_9 median_ms=0.482973 differences=0
+paths=131072 mean_step_rms_usd=0.0614276 mean_imbalance=-0.00314143 mean_micro_shift_usd=-0.00724391
+paths=131072 method=cpu_1 median_ms=555.868 differences=0
+paths=131072 method=cpu_omp median_ms=74.3853 differences=0
+paths=131072 method=cuda_1 median_ms=1.2031 differences=0
+paths=131072 method=cuda_3 median_ms=1.08049 differences=0
+paths=131072 method=cuda_9 median_ms=1.10865 differences=0

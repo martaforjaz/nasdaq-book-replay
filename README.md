@@ -1,8 +1,14 @@
-# Nasdaq order book replay in Java 21
+# Nasdaq order book replay and CUDA execution simulations
 
 Reconstructed the displayed order book from **24 million binary Nasdaq messages** across two dates, starting each session empty. The two indexed implementations agreed with a separately written Java reference on all **22,427,038 order updates**. Each passed **371,773,845 price and share checks** across the best ten occupied levels on each side.
 
 The [binary replay](itch/ItchBook.java) tracks individual orders at every price. The [earlier experiment](#earlier-fixed-depth-experiment) tests packed arrays against published ten-level snapshots. They measure different workloads.
+
+## C++20 replay and parallel execution scenarios
+
+The [C++20 implementation](native/book.hpp) processed **18.11 and 35.11 million binary messages per second** on the two Nasdaq prefixes, respectively 1.58× and 1.32× the Java 21 rates measured in the same container. All **22,427,038 emitted quotes** matched Java exactly. All final open orders and price levels matched as well. The 2019 C++ p99 improved slightly, while p99.9 increased. [Paired tests and timings](native/README.md#replaying-the-same-bytes-in-java-and-c)
+
+The [CUDA C++ simulator](native/README.md#cuda-vs-cpu) resamples historical AAPL quotes and evaluates three execution schedules across three liquidity settings. At **131,072 simulated paths per date**, a fused kernel on an RTX 5090 achieved **59× and 67×** the rate of the same calculation on eight OpenMP threads, including transfers and synchronization. All policy costs, fills and market features matched the CPU exactly. These are simulation timings. Sequential feed replay and quote extraction run separately on the CPU.
 
 ## Restart and transport failures
 
