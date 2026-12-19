@@ -1,0 +1,2 @@
+01302019.itch frames=18000000 updates=16674160 digest=313f80159e52a095 elapsed_s=2.401 frames/s=7496581
+01302020.itch frames=6000000 updates=5752878 digest=80d86cc360d5179c elapsed_s=0.518 frames/s=11586662

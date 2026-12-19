@@ -1,0 +1,8 @@
+*.class
+*.jar
+*.jfr
+*.itch
+*.itch.gz.part
+*.zip
+__pycache__/
+build/

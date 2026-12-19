@@ -1,0 +1,12 @@
+
+                      Java Methods that Executes the Most
+
+Method                                                          Samples Percent
+--------------------------------------------------------------- ------- -------
+java.util.Arrays.binarySearch0(long[], int, int, long)               40  34.19%
+itch.ItchBook.find(long)                                             39  33.33%
+itch.ItchBook.accept(byte[], int, ItchBook$Quotes)                   25  21.37%
+itch.ItchBook.grow()                                                  5   4.27%
+itch.ItchBook.add(int, long, long, long)                              5   4.27%
+itch.ItchBook.reduce(int, long, long)                                 2   1.71%
+itch.ItchBook.replay(byte[], ItchBook$Quotes)                         1   0.85%
