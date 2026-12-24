@@ -26,6 +26,12 @@ jobs:
         run: java -cp build/classes itch.BookTest
       - name: Check checkpoint recovery, corrupt input and sequence gaps
         run: java -cp build/classes itch.RecoveryTest
+      - name: Exercise TCP replay on a generated two-symbol feed and verify archived measurements
+        run: |
+          javac -Xlint:all -d build/tcp itch/TcpReplay.java itch/TcpBookWorker.java itch/TcpReplayTest.java
+          java -cp build/tcp itch.TcpReplayTest
+          java -Ditch.fifths=true -cp build/tcp itch.TcpReplayTest
+          python3 itch/tcp_report.py
       - name: Compile C++20 with AddressSanitizer and UndefinedBehaviorSanitizer
         run: |
           javac -Xlint:all -d build/classes itch/NativeParity.java

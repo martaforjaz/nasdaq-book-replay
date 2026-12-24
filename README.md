@@ -1,6 +1,8 @@
-# Nasdaq order book replay and CUDA execution simulations
+# Nasdaq order book replay, fault recovery and CUDA simulation
 
-Reconstructed the displayed order book from **24 million binary Nasdaq messages** across two dates, starting each session empty. The two indexed implementations agreed with a separately written Java reference on all **22,427,038 order updates**. Each passed **371,773,845 price and share checks** across the best ten occupied levels on each side.
+I reconstructed the displayed order book from **24 million binary Nasdaq messages** across two dates, starting each session empty. Both indexed implementations agreed with a separately written Java reference on all **22,427,038 order updates**. Each passed **371,773,845 price and share checks** across the best ten occupied levels on each side.
+
+I then tested whether a consumer could still receive every quote exactly once after a worker failed. In [loopback TCP trials](itch/TCP.md) with gaps, duplicates and an abrupt JVM restart, **all 22,427,038 quotes matched, with no missing or duplicate deliveries**. More frequent checkpoints reduced p99 latency during faults by **80.3% and 29.5%** on the two dates. The extra writes nearly doubled p99 on the clean 2019 feed.
 
 The [binary replay](itch/ItchBook.java) tracks individual orders at every price. The [earlier experiment](#earlier-fixed-depth-experiment) tests packed arrays against published ten-level snapshots. They measure different workloads.
 
@@ -11,6 +13,15 @@ The [C++20 implementation](native/book.hpp) processed **18.11 and 35.11 million 
 The [CUDA C++ simulator](native/README.md#cuda-vs-cpu) resamples historical AAPL quotes and evaluates three execution schedules across three liquidity settings. At **131,072 simulated paths per date**, a fused kernel on an RTX 5090 achieved **59× and 67×** the rate of the same calculation on eight OpenMP threads, including transfers and synchronization. All policy costs, fills and market features matched the CPU exactly. These are simulation timings. Sequential feed replay and quote extraction run separately on the CPU.
 
 ## Restart and transport failures
+
+Two Java workers split the same historical feed by stock. The supervisor verifies quotes against a separate TreeMap implementation, restarts the failed worker and suppresses previously delivered quotes during replay. Every final order and price level matched the reference. The publisher offers 1.5 million frames per second throughout the test. This measures recovery on one machine with the supervisor still running.
+
+| Nasdaq feed | Clean p99, 1 → 4 checkpoints | Fault p99, 1 → 4 checkpoints | Fault p99 reduction |
+| --- | ---: | ---: | ---: |
+| 2019, including the open | 15.99 → 30.05 ms | 523.68 → 103.17 ms | 80.3% |
+| 2020, premarket | 35.36 → 30.91 ms | 272.01 → 191.79 ms | 29.5% |
+
+Values are medians of three trials per setting, measured from actual burst release to verified delivery. They include queueing, checkpoint pauses and replay. Both policies used the same failure point. The four-checkpoint runs followed the single-checkpoint runs. [Read the method and raw results](itch/TCP.md#results) or run `python itch/tcp_report.py` to verify all 24 archived trials without downloading market data.
 
 **36 fresh JVM runs, zero final state differences.** The [recovery drill](itch/RECOVERY.md) terminated a writer during checkpoint publication on each archive. On the 18-million-message sample, restoring the last valid checkpoint cut median launch-to-ready time from **2.85 s to 0.91 s**. After a deliberate corruption of that checkpoint, the reader fell back to an older one and recovered in **2.16 s**. All times include JVM startup and a full archive integrity check.
 
@@ -69,9 +80,11 @@ The [file reader](itch/stream.txt) also reproduced both digests using a 512 MiB 
 
 From the repository root with JDK 21 on PATH, run the deterministic tests without downloading market data.
 
-    javac -Xlint:all -d build/classes Replay.java itch/BookTest.java itch/Audit.java itch/Probe.java itch/Recovery.java itch/RecoveryDrill.java itch/RecoveryTest.java itch/TransportDrill.java
+    javac -Xlint:all -d build/classes Replay.java itch/BookTest.java itch/Audit.java itch/Probe.java itch/Recovery.java itch/RecoveryDrill.java itch/RecoveryTest.java itch/TransportDrill.java itch/TcpReplay.java itch/TcpBookWorker.java itch/TcpReplayTest.java
     java -cp build/classes itch.BookTest
     java -cp build/classes itch.RecoveryTest
+    java -cp build/classes itch.TcpReplayTest
+    java "-Ditch.fifths=true" -cp build/classes itch.TcpReplayTest
 
 Python 3.10+ downloads and checksums 400 MiB of compressed ranges from Nasdaq. Allow about 1.2 GiB of disk for compressed and extracted samples. The downloader uses the standard library. Each output file ends on a complete message boundary.
 
